@@ -1,0 +1,46 @@
+---
+import Site from '../layouts/Site.astro';
+import Hero from '../components/Hero.astro';
+import Projects from '../components/Projects.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import SelectedResults from '../components/SelectedResults.astro';
+import Interests from '../components/Interests.astro';
+import PostList from '../components/PostList.astro';
+import { getProjects, getResults, getPosts, href } from '../lib/content';
+const projects = (await getProjects()).filter(({ data }) => data.featured);
+const entries = (await getResults()).filter(({ data }) => data.featured);
+const recent = (await getPosts()).slice(0, 4);
+---
+
+<Site>
+  <Hero projects={projects} />
+  <div class="wrap page-body home-body">
+    {projects.length > 0 && (
+      <section class="section">
+        <SectionTitle
+          title="Featured Projects"
+          icon="folder"
+          link="View all projects"
+          to={href('/projects/')}
+        />
+        <Projects projects={projects} />
+      </section>
+    )}
+    {(entries.length > 0 || projects.some((p) => p.data.experiment)) && (
+      <section class="section">
+        <SectionTitle title="Selected Results" icon="trophy" />
+        <SelectedResults projects={projects} entries={entries} />
+      </section>
+    )}
+    <section class="section">
+      <SectionTitle title="Research Interests" icon="research" link="Research" to={href('/research/')} />
+      <Interests />
+    </section>
+    {recent.length > 0 && (
+      <section class="section" data-recent>
+        <SectionTitle title="Recent Posts" icon="book" link="RSS" to={href('/rss.xml')} />
+        <PostList posts={recent} recent />
+      </section>
+    )}
+  </div>
+</Site>

@@ -1,0 +1,76 @@
+---
+import { render } from 'astro:content';
+import Article from '../layouts/Article.astro';
+import Tags from './Tags.astro';
+import Icon from './Icon.astro';
+import { type Post, urlOf, iso, formatDate } from '../lib/content';
+interface Props {
+  post: Post;
+  newer?: Post;
+  older?: Post;
+}
+const { post, newer, older } = Astro.props;
+const { Content, headings } = await render(post);
+const d = post.data;
+const section = post.collection === 'research' ? 'Research' : 'Write-ups';
+const research = post.collection === 'research' ? post.data : undefined;
+const writeup = post.collection === 'writeups' ? post.data : undefined;
+const extra = [research?.cve, research?.kve, writeup?.platform, writeup?.difficulty].filter(Boolean);
+const external = research?.officialUrl || writeup?.challengeUrl;
+---
+
+<Article
+  title={d.title}
+  description={d.description}
+  section={section}
+  headings={headings}
+  date={d.date}
+  updated={d.updatedDate}
+>
+  <div slot="intro">
+    <div class="post-meta">
+      <span class="category" data-pagefind-filter="category">
+        {d.category}
+      </span>
+      <time datetime={iso(d.date)}>{formatDate(d.date)}</time>
+      {d.updatedDate && <time datetime={iso(d.updatedDate)}>수정 {formatDate(d.updatedDate)}</time>}
+    </div>
+    <h1>{d.title}</h1>
+    <p class="post-description">{d.description}</p>
+    {d.tags.length > 0 && (
+      <div class="article-links">
+        <Tags items={d.tags} />
+      </div>
+    )}
+    {(extra.length > 0 || external) && (
+      <div class="extra-links">
+        {extra.map((value) => (
+          <span class="mono">{value}</span>
+        ))}
+        {external && (
+          <a href={external} class="text-link">
+            {research ? '공식 자료' : '문제 링크'}
+            <Icon name="external" size={15} />
+          </a>
+        )}
+      </div>
+    )}
+  </div>
+  <Content />
+  {(newer || older) && (
+    <nav class="pager" slot="after" aria-label="같은 분류의 다른 글">
+      {newer && (
+        <a href={urlOf(newer)}>
+          <small>← 다음 글</small>
+          {newer.data.title}
+        </a>
+      )}
+      {older && (
+        <a class="prev" href={urlOf(older)}>
+          <small>이전 글 →</small>
+          {older.data.title}
+        </a>
+      )}
+    </nav>
+  )}
+</Article>

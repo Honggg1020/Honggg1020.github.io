@@ -1,0 +1,71 @@
+---
+import { href, urlOf, type Project, type Result } from '../lib/content';
+interface Props {
+  projects: Project[];
+  results: Result[];
+}
+const { projects, results } = Astro.props;
+const events = [
+  ...projects.flatMap((p) => (p.data.activity ? [{ name: p.data.activity, url: urlOf(p) }] : [])),
+  ...results.map(({ data: r }) => ({
+    name: r.competitionName + ' · Team ' + r.teamName,
+    url: href('/achievements/'),
+  })),
+];
+---
+
+<ul class="activities" role="list">
+  {events.map((item) => (
+    <li>
+      <a href={item.url}>{item.name}</a>
+    </li>
+  ))}
+</ul>
+<style>
+  .activities {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px 22px;
+    padding: 0;
+    list-style: none;
+  }
+  li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    color: var(--soft);
+  }
+  li::before {
+    content: '›';
+    color: var(--accent);
+    font: 600 17px/1 var(--mono);
+  }
+  a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  @media (max-width: 740px) {
+    .activities {
+      grid-template-columns: 1fr;
+      gap: 8px;
+      font-size: 15px;
+    }
+  }
+  @media print {
+    .activities {
+      grid-template-columns: 1fr 1fr;
+      gap: 0.8mm 3mm;
+    }
+    li {
+      font-size: 8.75pt;
+      color: inherit;
+      gap: 1mm;
+    }
+    li::before {
+      content: '•';
+      font-size: inherit;
+      color: inherit;
+    }
+  }
+</style>

@@ -1,0 +1,63 @@
+---
+import Site from './Site.astro';
+import Icon from '../components/Icon.astro';
+import { href } from '../lib/content';
+import type { MarkdownHeading } from 'astro';
+import '../styles/article.css';
+interface Props {
+  title: string;
+  description: string;
+  date?: Date;
+  updated?: Date;
+  section: 'Projects' | 'Research' | 'Write-ups';
+  headings: MarkdownHeading[];
+}
+const { section, title, description, date, updated, headings } = Astro.props;
+const contents = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const back = href('/' + section.toLowerCase().replace('-', '') + '/');
+---
+
+<Site title={title} description={description} date={date} updated={updated} article>
+  <article data-pagefind-body>
+    <header class="story-intro grid-bg">
+      <div class="wrap story-width">
+        <a class="back" href={back}>
+          <Icon name="back" size={16} />
+          {section}
+        </a>
+        <slot name="intro" />
+      </div>
+    </header>
+    <div class:list={['wrap', 'story-width', 'story-layout', { 'no-toc': !contents.length }]}>
+      {contents.length > 0 && (
+        <aside class="toc" data-pagefind-ignore>
+          <details open>
+            <summary>
+              <Icon name="list" size={17} /> <span>On this page</span>
+            </summary>
+            <nav aria-label="목차">
+              {contents.map((h) => (
+                <a href={'#' + h.slug} class:list={{ sub: h.depth === 3 }}>
+                  {h.text}
+                </a>
+              ))}
+            </nav>
+          </details>
+        </aside>
+      )}
+      <div class="story-column">
+        <div class="prose">
+          <slot />
+        </div>
+        <slot name="after" />
+        <a class="back bottom" href={back}>
+          <Icon name="back" size={16} />
+          {section} 목록
+        </a>
+      </div>
+    </div>
+  </article>
+</Site>
+<script>
+  import '../lib/article';
+</script>

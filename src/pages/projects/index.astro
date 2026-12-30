@@ -1,0 +1,17 @@
+---
+import Site from '../../layouts/Site.astro';
+import Projects from '../../components/Projects.astro';
+import PageHeading from '../../components/PageHeading.astro';
+import { getProjects } from '../../lib/content';
+const projects = await getProjects();
+const description =
+  'AI Agent의 자동화 공격에 대응했던 팀 프로젝트 RUBY와, 취약점 연구에 AI를 활용하는 개인 연구 AVRS를 소개합니다.';
+---
+
+<Site title="Projects" description={description}>
+  <PageHeading title="Projects" label="~/projects" description={description} />
+  <div class="wrap page-body">
+    <h2 class="sr-only">연구 프로젝트 목록</h2>
+    <Projects projects={projects} />
+  </div>
+</Site>

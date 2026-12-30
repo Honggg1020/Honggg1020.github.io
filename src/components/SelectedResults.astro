@@ -1,0 +1,73 @@
+---
+import Icon from './Icon.astro';
+import Experiment from './Experiment.astro';
+import Results from './Results.astro';
+import { href, urlOf, type Project, type Result } from '../lib/content';
+interface Props {
+  projects: Project[];
+  entries: Result[];
+}
+const { projects, entries } = Astro.props;
+---
+
+<div class="selected-results">
+  {projects.map(
+    (p) =>
+      p.data.experiment && (
+        <div>
+          <h3 lang="en">
+            <a href={urlOf(p) + '#experimental-results'}>
+              {p.data.shortName} · Project Experiment <Icon name="diagonal" size={15} />
+            </a>
+          </h3>
+          <Experiment value={p.data.experiment} compact />
+        </div>
+      ),
+  )}
+  {entries.length > 0 && (
+    <div>
+      <h3 lang="en">
+        <a href={href('/achievements/')}>
+          Awards & CTF <Icon name="diagonal" size={15} />
+        </a>
+      </h3>
+      <Results entries={entries} mode="home" />
+    </div>
+  )}
+</div>
+<style>
+  .selected-results {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(425px, 100%), 1fr));
+    column-gap: 8%;
+    row-gap: 32px;
+    padding-top: 5px;
+  }
+  .selected-results > div {
+    position: relative;
+  }
+  h3 a {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--soft);
+  }
+  h3 a:hover {
+    color: var(--accent);
+  }
+  h3 {
+    font-size: 17px;
+    letter-spacing: -0.02em;
+    margin-bottom: 19px;
+  }
+  @media (min-width: 1050px) {
+    .selected-results > div + div::before {
+      content: '';
+      position: absolute;
+      left: -8.7%;
+      top: 0;
+      height: 100%;
+      border-left: 1px solid var(--line);
+    }
+  }
+</style>

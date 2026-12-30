@@ -1,0 +1,229 @@
+---
+import { education as e, asOfKO } from '../config/site';
+---
+
+<div class="education">
+  <div class="school">
+    <div>
+      <strong lang="en">{e.university}</strong>
+      <span lang="en">
+        {e.department} · {e.status}
+      </span>
+      <p>{e.korean}</p>
+    </div>
+    <time datetime={e.asOf}>{asOfKO} 기준</time>
+  </div>
+  <dl>
+    <div>
+      <dt>
+        전체 평점 <span lang="en">Cumulative GPA</span>
+      </dt>
+      <dd>
+        {e.cumulativeGPA} <span>/ {e.scale}</span>
+      </dd>
+    </div>
+    <div>
+      <dt>
+        전공 평점 <span lang="en">Major GPA</span>
+      </dt>
+      <dd>
+        {e.majorGPA} <span>/ {e.scale}</span>
+      </dd>
+    </div>
+    <div>
+      <dt>
+        이수 학점 <span lang="en">Credits Earned</span>
+      </dt>
+      <dd>
+        {e.credits}
+        <span>학점</span>
+      </dd>
+    </div>
+  </dl>
+</div>
+<style>
+  .education {
+    color: var(--soft);
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 26px 30px;
+  }
+  .school {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px 20px;
+    flex-wrap: wrap;
+  }
+  .school strong {
+    font-size: 20px;
+    color: var(--ink);
+    letter-spacing: -0.03em;
+    margin-right: 13px;
+    font-weight: 630;
+  }
+  .school span {
+    font-size: 15px;
+    display: inline-block;
+  }
+  .school p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 2px;
+  }
+  time {
+    font: 400 12px/1.65 var(--mono);
+    color: var(--muted);
+  }
+  dl {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+  }
+  dt {
+    font-size: 14px;
+    font-weight: 550;
+  }
+  dt span {
+    font: 400 12px/1.4 var(--mono);
+    color: var(--muted);
+    margin-left: 6px;
+  }
+  dd {
+    font: 550 21px/1.5 var(--mono);
+    letter-spacing: -0.03em;
+    color: var(--accent2);
+    margin-top: 6px;
+  }
+  dd span {
+    font-size: 15px;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  @media (max-width: 790px) {
+    .education {
+      padding: 20px;
+    }
+    .school strong,
+    .school span {
+      display: block;
+    }
+    .school span {
+      margin-block: 4px;
+    }
+    dl {
+      gap: 10px;
+    }
+    dt span {
+      display: block;
+      margin: 0;
+    }
+    dd {
+      font-size: 17px;
+    }
+    dd span {
+      font-size: 13px;
+    }
+  }
+  @media (max-width: 620px) {
+    dl {
+      grid-template-columns: 1fr;
+    }
+    dl > div {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    dt span {
+      display: inline;
+      margin-left: 5px;
+      font-size: 10.5px;
+    }
+    dd {
+      margin: 0;
+      font-size: 15px;
+    }
+    dd span {
+      font-size: 12px;
+    }
+  }
+  @media (max-width: 440px) {
+    dt span {
+      display: block;
+      margin: 0;
+    }
+    dl {
+      gap: 14px;
+    }
+  }
+  @media print {
+    .education {
+      padding: 0;
+      background: none;
+      border: 0;
+      border-radius: 0;
+      color: inherit;
+    }
+    .school {
+      flex-wrap: nowrap;
+      gap: 1mm;
+    }
+    .school strong,
+    .school span {
+      font-size: inherit;
+      display: inline;
+      color: inherit;
+    }
+    .school strong {
+      font-weight: 700;
+      margin-right: 2mm;
+    }
+    .school p {
+      font-size: inherit;
+      color: #32453e;
+      margin-top: 0;
+    }
+    time {
+      font: inherit;
+      font-size: 8.5pt;
+      white-space: nowrap;
+      color: #3a5148;
+    }
+    dl {
+      display: flex;
+      justify-content: space-between;
+      gap: 2mm;
+      border: 0;
+      margin: 1.5mm 0 0;
+      padding: 0;
+    }
+    dl > div {
+      display: flex;
+      align-items: baseline;
+      gap: 2mm;
+    }
+    dd,
+    dd span,
+    dt {
+      font: inherit;
+      font-size: 9.25pt;
+      color: inherit;
+      margin: 0;
+    }
+    dt {
+      color: #304b43;
+    }
+    dt span {
+      display: none;
+    }
+    dd {
+      font-weight: 700;
+    }
+  }
+</style>

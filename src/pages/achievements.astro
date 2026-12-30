@@ -1,0 +1,30 @@
+---
+import Site from '../layouts/Site.astro';
+import PageHeading from '../components/PageHeading.astro';
+import SectionTitle from '../components/SectionTitle.astro';
+import Results from '../components/Results.astro';
+import { getResults } from '../lib/content';
+const results = await getResults();
+const groups = [
+  { title: 'Awards', icon: 'trophy', items: results.filter((r) => r.data.type === 'award') },
+  { title: 'CTF Competitions', icon: 'flag', items: results.filter((r) => r.data.type === 'competition') },
+] as const;
+---
+
+<Site
+  title="Awards & CTF"
+  description="홍석진의 수상 이력과 팀 단위 CTF 대회 기록입니다. 대회별 성과와 참가 팀을 확인할 수 있습니다."
+>
+  <PageHeading title="Awards & CTF" label="~/achievements" narrow />
+  <div class="wrap narrow page-body">
+    {groups.map(
+      ({ title, icon, items }) =>
+        items.length > 0 && (
+          <section class="section">
+            <SectionTitle title={title} icon={icon} />
+            <Results entries={items} />
+          </section>
+        ),
+    )}
+  </div>
+</Site>

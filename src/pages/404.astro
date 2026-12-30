@@ -1,0 +1,35 @@
+---
+import Site from '../layouts/Site.astro';
+import { href } from '../lib/content';
+import Icon from '../components/Icon.astro';
+---
+
+<Site title="404 · Page not found" notFound description="요청하신 페이지를 찾을 수 없습니다.">
+  <div class="wrap missing">
+    <span class="eyebrow">404 / Page not found</span>
+    <h1>페이지를 찾을 수 없습니다.</h1>
+    <p>주소가 바뀌었거나 더 이상 공개되지 않는 페이지입니다.</p>
+    <div class="actions">
+      <a class="btn primary" href={href('/')} lang="en">
+        <Icon name="back" size={18} />
+        Back to home
+      </a>
+      <a class="btn" href={href('/projects/')} lang="en">
+        View projects
+      </a>
+    </div>
+  </div>
+</Site>
+<style>
+  .missing {
+    padding-block: clamp(72px, 14vh, 165px);
+  }
+  h1 {
+    margin-block: 16px;
+    font-size: clamp(31px, 5vw, 56px);
+  }
+  p {
+    color: var(--soft);
+    margin-bottom: 32px;
+  }
+</style>

@@ -1,0 +1,73 @@
+---
+import { interests } from '../config/site';
+interface Props {
+  compact?: boolean;
+}
+const { compact = false } = Astro.props;
+---
+
+<ul class:list={['interests', { compact }]} role="list" lang="en">
+  {interests.map((i) => (
+    <li>{i}</li>
+  ))}
+</ul>
+<style>
+  .interests {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 30px;
+    list-style: none;
+    padding: 0;
+    color: var(--soft);
+    font-size: 16px;
+  }
+  .interests li {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .interests li::before {
+    content: '';
+    display: block;
+    align-self: flex-start;
+    margin-top: 0.65em;
+    width: 6px;
+    height: 6px;
+    border-radius: 1px;
+    flex: none;
+    background: var(--accent);
+  }
+  .compact {
+    font-size: 14.5px;
+    gap: 7px 24px;
+  }
+  @media (max-width: 640px) {
+    .interests {
+      font-size: 14px;
+      gap: 10px 18px;
+    }
+    .interests li {
+      gap: 8px;
+    }
+  }
+  @media print {
+    .interests.compact {
+      display: block;
+      font-size: inherit;
+      color: inherit;
+      line-height: 1.55;
+    }
+    .interests li {
+      display: inline;
+    }
+    .interests li::before {
+      display: none;
+    }
+    .interests li + li::before {
+      display: inline;
+      content: ' · ';
+      background: none;
+      color: inherit;
+    }
+  }
+</style>

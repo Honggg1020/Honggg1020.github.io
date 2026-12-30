@@ -1,0 +1,356 @@
+---
+import Icon from './Icon.astro';
+import Experiment from './Experiment.astro';
+import type { Project } from '../lib/content';
+interface Props {
+  kind: Project['data']['figures'][number]['kind'];
+  experiment?: Project['data']['experiment'];
+}
+const { kind, experiment } = Astro.props;
+const flow = [
+  ['Client', 'AI Agent'],
+  ['Detection', '탐지'],
+  ['Policy', '정책 결정'],
+  ['Defense', '방어'],
+  ['Web App', '보호 대상'],
+];
+const research = [
+  ['Research', '선행연구 조사'],
+  ['Reproduction', '환경 재현'],
+  ['Limitation Analysis', '한계 확인'],
+  ['Design Decision', '설계 판단'],
+];
+const items = kind === 'cycle' ? research : flow;
+---
+
+<div class="diagram" data-figure={kind}>
+  {kind === 'results' && experiment && <Experiment value={experiment} />}
+  {(kind === 'defense' || kind === 'cycle') && (
+    <figure>
+      <figcaption>
+        {kind === 'defense' ? 'RUBY · 팀 시스템의 요청 흐름' : 'WebCloak · 연구 결과가 설계로 이어진 과정'}
+      </figcaption>
+      <ol class="diagram-list" role="list">
+        {items.map(([title, caption], i) => (
+          <li>
+            <span class:list={['diagram-node', { marked: kind === 'defense' && title === 'Defense' }]}>
+              <b lang="en">{title}</b>
+              <small>{caption}</small>
+            </span>
+            {i < items.length - 1 && <Icon name="arrow" size={16} />}
+          </li>
+        ))}
+      </ol>
+      {kind === 'defense' && (
+        <div class="scope-box">
+          <div>
+            <b>팀 시스템</b>
+            <span>Detection · Policy · Decoy Maze · Path Alias · Delay · Rate Limiting</span>
+          </div>
+          <div class="personal">
+            <b>개인 기여</b>
+            <span>Defense → Account Overlay (Medium / High)</span>
+          </div>
+          <p>원본 연결이 허용된 요청의 흐름입니다. High는 방어 계층 안에서 처리를 마칩니다.</p>
+        </div>
+      )}
+    </figure>
+  )}
+  {kind === 'overlay' && (
+    <figure>
+      <figcaption>Account Overlay · 위험도에 따른 두 경로</figcaption>
+      <div class="lane">
+        <div>
+          <b>Medium</b>
+          <small>원본 접근 유지</small>
+        </div>
+        <Icon name="arrow" size={17} />
+        <div class="diagram-node">원본 응답</div>
+        <Icon name="arrow" size={17} />
+        <div class="diagram-node marked">
+          HTML · DOM에
+          <br />
+          미끼 정보 반영
+        </div>
+      </div>
+      <div class="lane">
+        <div>
+          <b>High</b>
+          <small>원본 접근 차단</small>
+        </div>
+        <Icon name="arrow" size={17} />
+        <div class="diagram-node">격리 핸들러</div>
+        <Icon name="arrow" size={17} />
+        <div class="diagram-node marked">
+          격리된 미끼 환경의
+          <br />
+          응답만 전달
+        </div>
+      </div>
+    </figure>
+  )}
+  {kind === 'evidence' && (
+    <figure>
+      <figcaption>AVRS · 연구 기록의 설계 방향</figcaption>
+      <div class="evidence">
+        <div class="diagram-node marked">
+          <b>Research Request</b>
+          <small>연구 질문 · 허용 범위</small>
+        </div>
+        <div class="connect"></div>
+        <div class="pair">
+          <div class="diagram-node">
+            <b>Codex Agent</b>
+            <small>가설과 추론</small>
+          </div>
+          <div class="diagram-node">
+            <b>Python Core</b>
+            <small>기록 규칙과 도구 관찰 결과</small>
+          </div>
+        </div>
+        <div class="connect"></div>
+        <div class="diagram-node">
+          <b>Independent Review</b>
+          <small>사람의 독립 검토와 남은 불확실성</small>
+        </div>
+        <div class="connect"></div>
+        <div class="diagram-node marked">
+          <b>Research Report</b>
+          <small>검토한 근거와 결론</small>
+        </div>
+      </div>
+      <p>각 항목은 설계 목표이며 구현 상태나 실험 성과를 나타내지 않습니다.</p>
+    </figure>
+  )}
+</div>
+<style>
+  .diagram {
+    margin: 26px 0 5px;
+    letter-spacing: -0.01em;
+  }
+  figure {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 22px;
+  }
+  figcaption {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 21px;
+  }
+  .diagram-list,
+  .diagram-list li,
+  .lane,
+  .scope-box > div,
+  .pair {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .diagram-list {
+    padding: 0;
+    list-style: none;
+  }
+  .diagram-list li {
+    flex: 1 1 0;
+    align-self: stretch;
+  }
+  .diagram-list li:last-child {
+    flex: 0.82;
+  }
+  .diagram-list :global(svg),
+  .lane :global(svg) {
+    color: var(--muted);
+  }
+  .diagram-node {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    padding: 13px 7px;
+    background: var(--console);
+    color: var(--soft);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    text-align: center;
+    min-height: 70px;
+    font-size: 14px;
+    font-weight: 520;
+    line-height: 1.45;
+  }
+  li .diagram-node {
+    flex: 1;
+    align-self: stretch;
+  }
+  .diagram-node b,
+  .lane b {
+    font: 560 13px/1.5 var(--mono);
+    letter-spacing: -0.03em;
+    color: var(--ink);
+  }
+  small {
+    display: block;
+    margin-top: 4px;
+    color: var(--muted);
+    font-size: 12px;
+    font-weight: 450;
+  }
+  .marked {
+    background: var(--wash);
+    border-color: var(--tint);
+  }
+  .marked b,
+  .marked,
+  .personal,
+  .personal b {
+    color: var(--accent2);
+  }
+  .scope-box {
+    display: grid;
+    gap: 9px;
+    margin-top: 20px;
+    padding-top: 19px;
+    border-top: 1px solid var(--line);
+    font-size: 13.5px;
+    color: var(--soft);
+  }
+  .scope-box > div {
+    align-items: baseline;
+    gap: 17px;
+  }
+  .scope-box b {
+    white-space: nowrap;
+    font-weight: 600;
+    min-width: 55px;
+  }
+  figure p {
+    font-size: 13px;
+    color: var(--muted);
+    line-height: 1.65;
+    margin: 7px 0 0;
+  }
+  .lane {
+    justify-content: space-between;
+    gap: 14px;
+  }
+  .lane > div {
+    flex: 1;
+  }
+  .lane + .lane {
+    border-top: 1px solid var(--line);
+    margin-top: 16px;
+    padding-top: 16px;
+  }
+  .lane b {
+    font-size: 15px;
+  }
+  .evidence {
+    max-width: 540px;
+    margin: auto;
+  }
+  .evidence + .caption,
+  .evidence + p {
+    margin-top: 17px;
+    text-align: center;
+  }
+  .pair {
+    gap: 18px;
+  }
+  .pair > div {
+    flex: 1;
+  }
+  .connect {
+    height: 18px;
+    width: 1px;
+    background: var(--muted);
+    margin: auto;
+  }
+  .pair .diagram-node {
+    align-self: stretch;
+  }
+  @media (max-width: 730px) {
+    figure {
+      padding: 18px 16px;
+    }
+    .diagram-list {
+      display: grid;
+      gap: 4px;
+    }
+    .diagram-list li {
+      flex-direction: column;
+      gap: 4px;
+    }
+    .diagram-list :global(svg) {
+      transform: rotate(90deg);
+    }
+    li .diagram-node {
+      flex-direction: row;
+      gap: 14px;
+      min-height: auto;
+      padding: 8px;
+    }
+    li small {
+      margin: 0;
+    }
+    .lane {
+      gap: 4px;
+      display: grid;
+      grid-template-columns: minmax(76px, 0.82fr) 12px 1fr 12px 1.35fr;
+    }
+    .lane :global(svg) {
+      width: 12px;
+    }
+    .lane .diagram-node {
+      font-size: 12.5px;
+      padding: 7px 4px;
+      line-height: 1.55;
+      min-height: 66px;
+    }
+    .lane b {
+      font-size: 13px;
+    }
+    .lane small {
+      font-size: 11px;
+    }
+    .scope-box > div {
+      flex-wrap: wrap;
+      gap: 4px 15px;
+    }
+    .pair {
+      gap: 8px;
+    }
+    .diagram-node b {
+      font-size: 12px;
+    }
+  }
+  @media (max-width: 460px) {
+    .lane {
+      display: flex;
+      flex-direction: column;
+      text-align: center;
+    }
+    .lane :global(svg) {
+      transform: rotate(90deg);
+    }
+    .lane > div {
+      width: 100%;
+    }
+    .lane .diagram-node {
+      min-height: 40px;
+      font-size: 13px;
+    }
+    .lane b {
+      font-size: 15px;
+    }
+    .lane small {
+      font-size: 13px;
+      display: inline;
+      margin-left: 10px;
+    }
+    .pair .diagram-node {
+      min-width: 0;
+    }
+  }
+</style>

@@ -1,0 +1,383 @@
+---
+import { asOfEN, education as edu, profile, terminalFocus as focus } from '../config/site';
+import { href, urlOf, type Project } from '../lib/content';
+import Icon from './Icon.astro';
+interface Props {
+  projects: Project[];
+}
+const { projects } = Astro.props;
+---
+
+<aside class="terminal" aria-label="터미널 형식의 프로필" lang="en">
+  <div class="term-bar mono">
+    <span class="lights" aria-hidden="true">
+      <i></i>
+      <i></i>
+      <i></i>
+    </span>
+    <span>seokjin@portfolio:~</span>
+    <Icon name="terminal" size={16} />
+  </div>
+  <div class="term-body mono">
+    <div class="knot" aria-hidden="true">
+      <img src={href('/assets/knot.svg')} alt="" width="240" height="240" fetchpriority="high" />
+    </div>
+    <div class="term-cmd" aria-hidden="true">
+      whoami
+    </div>
+    <div class="term-output">
+      <b>{profile.name}</b>
+      <br />
+      {edu.status}
+      <br />
+      {edu.university}
+    </div>
+    <div class="term-cmd" aria-hidden="true">
+      research <span>--interests</span>
+    </div>
+    <ul class="term-output branch" role="list">
+      {focus.map((s, i) => (
+        <li>
+          <span aria-hidden="true">{i === focus.length - 1 ? '└─' : '├─'}</span>
+          {s}
+        </li>
+      ))}
+    </ul>
+    {projects.length > 0 && (
+      <Fragment>
+        <div class="term-cmd" aria-hidden="true">
+          projects <span>--list</span>
+        </div>
+        <div class="term-output term-links">
+          {projects.map((project) => (
+            <a
+              href={urlOf(project)}
+              aria-label={
+                project.data.shortName === project.data.title
+                  ? project.data.title
+                  : project.data.shortName + ' · ' + project.data.title
+              }
+            >
+              <Icon name="folder" size={15} />
+              {project.data.shortName}
+            </a>
+          ))}
+        </div>
+      </Fragment>
+    )}
+    <div class="term-cmd last" aria-hidden="true">
+      <i></i>
+    </div>
+  </div>
+  <a class="edu-line mono" href={href('/about/#education')} title={edu.university + ' · Education'}>
+    <Icon name="cap" size={17} />
+    <span class="sr-only">{edu.university} · Education</span>
+    <span>
+      GPA <b>{edu.cumulativeGPA}</b>
+      <span class="scale">/{edu.scale}</span>
+    </span>
+    <span class="major">
+      Major <b>{edu.majorGPA}</b>
+      <span class="scale">/{edu.scale}</span>
+    </span>
+    <span>{edu.credits} credits</span>
+    <time datetime={edu.asOf}>{asOfEN}</time>
+  </a>
+</aside>
+<style>
+  .terminal {
+    position: relative;
+    min-width: 0;
+    background: var(--console);
+    color: var(--soft);
+    border-radius: 14px;
+    border: 1px solid color-mix(in srgb, var(--border), var(--accent) 21%);
+    box-shadow:
+      var(--shadow),
+      0 0 72px -18px var(--wash);
+    overflow: hidden;
+  }
+  .term-bar,
+  .lights,
+  .term-links,
+  .term-links a,
+  .edu-line {
+    display: flex;
+    align-items: center;
+  }
+  .term-bar {
+    position: relative;
+    justify-content: space-between;
+    height: 44px;
+    padding: 0 19px;
+    background: var(--surface2);
+    border-bottom: 1px solid var(--border);
+    font-size: 12px;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+  .term-bar > span:nth-child(2) {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+  }
+  .lights {
+    gap: 7px;
+  }
+  .lights i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: #f37472;
+  }
+  .lights i:nth-child(2) {
+    background: #eab95d;
+  }
+  .lights i:nth-child(3) {
+    background: #55cd8a;
+  }
+  .term-body {
+    position: relative;
+    isolation: isolate;
+    font-size: 14px;
+    line-height: 1.6;
+    padding: 22px 26px 19px;
+    letter-spacing: -0.018em;
+    background: radial-gradient(ellipse at 80% 46%, var(--wash), transparent 50%);
+  }
+  .term-cmd {
+    color: var(--ink);
+    font-weight: 550;
+    margin-top: 14px;
+    white-space: nowrap;
+  }
+  .term-cmd:first-of-type,
+  .knot + .term-cmd {
+    margin-top: 0;
+  }
+  .term-cmd span {
+    color: var(--accent2);
+    font-weight: 450;
+  }
+  .term-cmd::before {
+    content: '$';
+    margin-right: 11px;
+    font-weight: 650;
+    color: var(--accent);
+  }
+  .term-output {
+    margin-top: 5px;
+    font-size: 0.95em;
+    color: var(--soft);
+  }
+  .term-output b {
+    color: var(--ink);
+    font-weight: 500;
+  }
+  .branch {
+    padding: 0;
+    list-style: none;
+  }
+  .branch span {
+    color: color-mix(in srgb, var(--accent) 60%, var(--muted));
+    margin-right: 10px;
+  }
+  .term-links {
+    gap: 8px 25px;
+    flex-wrap: wrap;
+  }
+  .term-links a {
+    gap: 7px;
+    min-height: 24px;
+  }
+  .term-links a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .term-links :global(.icon) {
+    color: var(--accent);
+  }
+  .last {
+    display: flex;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .last i {
+    width: 8px;
+    height: 16px;
+    background: var(--accent);
+    animation: blink 1.05s steps(1, end) 4;
+  }
+  @keyframes blink {
+    0%,
+    100% {
+      opacity: 1;
+    }
+    50% {
+      opacity: 0;
+    }
+  }
+  .knot {
+    position: absolute;
+    width: 43%;
+    max-width: 245px;
+    right: 3.6%;
+    top: 43%;
+    transform: translateY(-50%);
+    z-index: -1;
+    pointer-events: none;
+  }
+  .knot::before {
+    content: '';
+    position: absolute;
+    inset: -25% -2% -25% -17%;
+    background-image: radial-gradient(
+      color-mix(in srgb, var(--accent), transparent 75%) 0.75px,
+      transparent 0.9px
+    );
+    background-size: 15px 15px;
+    mask-image: radial-gradient(black, transparent 72%);
+  }
+  .knot img {
+    position: relative;
+    width: 100%;
+    filter: drop-shadow(0 0 11px #27f4bb16);
+  }
+  :global([data-theme='light']) .knot img {
+    filter: brightness(0.65) saturate(1.2);
+  }
+  .edu-line {
+    gap: 10px;
+    padding: 12px 23px;
+    min-height: 45px;
+    border-top: 1px solid var(--border);
+    color: var(--muted);
+    background: color-mix(in srgb, var(--surface2) 60%, var(--console));
+    font-size: 11.5px;
+    letter-spacing: -0.035em;
+    white-space: nowrap;
+    flex-wrap: wrap;
+  }
+  .edu-line time {
+    margin-left: auto;
+    font-size: 11px;
+    letter-spacing: -0.025em;
+  }
+  .edu-line > span:not(.sr-only) + span::before {
+    content: '·';
+    margin-right: 10px;
+  }
+  .edu-line b {
+    color: var(--soft);
+    font-weight: 550;
+  }
+  .edu-line:hover {
+    color: var(--accent);
+  }
+  .edu-line:focus-visible {
+    outline-offset: -3px;
+  }
+  @media (min-width: 941px) and (max-width: 1190px) {
+    .term-body {
+      font-size: 13px;
+      padding: 20px;
+    }
+    .knot {
+      width: 40%;
+      right: 2%;
+    }
+    .edu-line {
+      padding-inline: 16px;
+      gap: 7px;
+      font-size: 11px;
+    }
+    .edu-line > span:not(.sr-only) + span::before {
+      margin-right: 7px;
+    }
+    .edu-line time {
+      font-size: 10px;
+    }
+  }
+  @media (max-width: 510px) {
+    .term-bar {
+      height: 38px;
+      padding-inline: 14px;
+      font-size: 11px;
+    }
+    .lights {
+      gap: 5px;
+    }
+    .lights i {
+      width: 8px;
+      height: 8px;
+    }
+    .term-body {
+      padding: 18px;
+      font-size: clamp(11.5px, 3.3vw, 13px);
+    }
+    .knot {
+      right: 1%;
+      width: 40%;
+      top: 33%;
+    }
+    .edu-line {
+      padding: 11px 14px;
+      gap: 6px;
+      font-size: 10.5px;
+    }
+    .edu-line time {
+      font-size: 10px;
+    }
+    .edu-line > span:not(.sr-only) + span::before {
+      margin-right: 6px;
+    }
+  }
+  @media (max-width: 419px) {
+    .edu-line :global(.icon) {
+      display: none;
+    }
+    .edu-line {
+      padding-inline: 9px;
+      gap: 5px;
+      font-size: clamp(10px, 2.67vw, 10.5px);
+    }
+    .edu-line > span:not(.sr-only) + span::before {
+      margin-right: 5px;
+    }
+  }
+  @media (max-width: 370px) {
+    .knot {
+      width: 34%;
+      top: 22%;
+    }
+  }
+  @media (max-width: 359px) {
+    .edu-line {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px 10px;
+      padding-inline: 16px;
+      font-size: 11px;
+    }
+    .edu-line > span:not(.sr-only) + span::before {
+      content: none;
+    }
+    .edu-line > .major {
+      justify-self: end;
+    }
+  }
+  @media (min-width: 941px) and (max-height: 840px) {
+    .term-body {
+      padding-block: 17px 14px;
+      line-height: 1.5;
+    }
+    .term-cmd {
+      margin-top: 12px;
+    }
+    .last {
+      margin-top: 9px;
+    }
+  }
+</style>

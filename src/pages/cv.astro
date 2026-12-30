@@ -1,0 +1,135 @@
+---
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
+import Site from '../layouts/Site.astro';
+import Icon from '../components/Icon.astro';
+import Education from '../components/Education.astro';
+import Interests from '../components/Interests.astro';
+import Results from '../components/Results.astro';
+import Activities from '../components/Activities.astro';
+import Skills from '../components/Skills.astro';
+import { education, profile } from '../config/site';
+import { getProjects, getResults, href, urlOf } from '../lib/content';
+import '../styles/cv.css';
+
+const projects = await getProjects();
+const results = await getResults();
+const awards = results.filter((r) => r.data.type === 'award');
+const ctf = results.filter((r) => r.data.type === 'competition');
+const pdf =
+  /^\/assets\/[\w-]+\.pdf$/.test(profile.cvPDF) && existsSync(join(process.cwd(), 'public', profile.cvPDF))
+    ? href(profile.cvPDF)
+    : null;
+---
+
+<Site
+  title="Curriculum Vitae"
+  description={`${profile.name} · ${profile.title}. Education, research projects, awards and CTF results at ${education.university}.`}
+  cv
+>
+  <article class="wrap narrow vitae">
+    <header class="cv-head">
+      <div>
+        <div class="eyebrow" lang="en">
+          Curriculum Vitae
+        </div>
+        <h1>
+          <span lang="en">{profile.name}</span> <span class="korean">{profile.koreanName}</span>
+        </h1>
+        <p class="cv-title" lang="en">
+          {profile.title}
+        </p>
+        <p class="affiliation" lang="en">
+          {education.status} · {education.department}, {education.university}
+        </p>
+      </div>
+      <div class="actions" lang="en">
+        {pdf && (
+          <a class="btn" href={pdf} download>
+            <Icon name="download" size={18} />
+            Download PDF
+          </a>
+        )}
+        <button class="btn primary" type="button" data-print>
+          <Icon name="print" size={17} />
+          Print / Save PDF
+        </button>
+      </div>
+    </header>
+    <section>
+      <h2 lang="en">Education</h2>
+      <Education />
+    </section>
+    <section>
+      <h2 lang="en">Research Interests</h2>
+      <Interests compact />
+    </section>
+    {projects.length > 0 && (
+      <section>
+        <h2 lang="en">Research & Projects</h2>
+        {projects.map((project) => {
+          const d = project.data;
+          return (
+            <article class="cv-project">
+              <h3 lang="en">
+                <a href={urlOf(project)}>
+                  {d.title}
+                  {d.subtitle ? ' — ' + d.subtitle : ' (' + d.shortName + ')'}
+                  <Icon name="diagonal" size={16} />
+                </a>
+              </h3>
+              <div class="cv-meta">
+                {d.type} · {d.status}
+              </div>
+              <p>
+                {d.cvNote && <span>{d.cvNote} </span>}
+                {d.contribution}
+              </p>
+            </article>
+          );
+        })}
+      </section>
+    )}
+    {awards.length > 0 && (
+      <section>
+        <h2 lang="en">Awards</h2>
+        <Results entries={awards} mode="cv" />
+      </section>
+    )}
+    {ctf.length > 0 && (
+      <section>
+        <h2 lang="en">CTF Competitions</h2>
+        <Results entries={ctf} mode="cv" />
+      </section>
+    )}
+    <section>
+      <h2 lang="en">Technical Skills</h2>
+      <Skills />
+    </section>
+    <section>
+      <h2 lang="en">Activities</h2>
+      <Activities projects={projects} results={results} />
+    </section>
+    <section class="cv-contact" lang="en">
+      <h2>Contact & Links</h2>
+      <div>
+        <a href={profile.github}>
+          <Icon name="github" size={17} />
+          {profile.github.replace('https://', '')}
+        </a>
+        {projects.map(
+          ({ data: p }) =>
+            p.repository && (
+              <a href={p.repository}>
+                {p.shortName} · {p.repository.replace('https://', '')}
+                <Icon name="diagonal" size={15} />
+              </a>
+            ),
+        )}
+      </div>
+    </section>
+  </article>
+</Site>
+<script>
+  document.querySelector('[data-print]')?.addEventListener('click', () => window.print());
+</script>

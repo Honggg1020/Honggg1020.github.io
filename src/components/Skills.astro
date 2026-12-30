@@ -1,0 +1,77 @@
+---
+import { skills } from '../config/site';
+---
+
+<dl class="skills" lang="en">
+  {skills.map((s) => (
+    <div>
+      <dt>{s.label}</dt>
+      <dd>
+        {s.items.map((item, i) => (
+          <Fragment>
+            {i > 0 && ' · '}
+            <span>{item}</span>
+          </Fragment>
+        ))}
+      </dd>
+    </div>
+  ))}
+</dl>
+<style>
+  .skills > div {
+    display: grid;
+    grid-template-columns: 225px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 22px;
+    padding: 16px 0;
+  }
+  .skills > div + div {
+    border-top: 1px solid var(--line);
+  }
+  .skills > div:first-child {
+    padding-top: 0;
+  }
+  .skills > div:last-child {
+    padding-bottom: 0;
+  }
+  dt {
+    color: var(--ink);
+    font-size: 15.5px;
+    font-weight: 570;
+  }
+  dd {
+    color: var(--soft);
+    font-size: 15px;
+    line-height: 1.9;
+  }
+  @media (max-width: 760px) {
+    .skills > div {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    dd {
+      font-size: 14px;
+    }
+  }
+  @media print {
+    .skills dd span {
+      white-space: nowrap;
+    }
+    .skills > div {
+      border: none !important;
+      display: grid;
+      grid-template-columns: 44mm 1fr;
+      gap: 2mm;
+      padding: 0.25mm 0;
+    }
+    dt,
+    dd {
+      color: inherit;
+      font-size: 8.75pt;
+      line-height: 1.42;
+    }
+    dt {
+      font-weight: 650;
+    }
+  }
+</style>

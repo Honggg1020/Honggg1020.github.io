@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 246 164" fill="none" stroke-linejoin="round" stroke-linecap="round">
+  <defs>
+    <radialGradient id="halo"><stop stop-color="#887aff" stop-opacity=".29"/><stop offset="1" stop-color="#7872ee" stop-opacity="0"/></radialGradient>
+    <pattern id="grid" width="44" height="22" patternUnits="userSpaceOnUse"><path d="m0 0 44 22m0-22L0 22" stroke="#998aff" stroke-width=".7" opacity=".35"/></pattern>
+    <radialGradient id="fade"><stop stop-color="white"/><stop offset="1"/></radialGradient>
+    <mask id="mask"><ellipse cx="127" cy="94" rx="132" ry="85" fill="url(#fade)"/></mask>
+    <linearGradient id="cube" x1=".1" x2=".9" y2="1"><stop stop-color="#8079f1"/><stop offset=".34" stop-color="#403f93"/><stop offset="1" stop-color="#1c2152"/></linearGradient>
+    <g id="node" stroke="#a5aaff" stroke-width="1.1">
+      <path d="M0-17 16-9V9L0 17-16 9V-9Z" fill="url(#cube)"/>
+      <path d="M0-17 16-9 0-1-16-9Z" fill="#8789ed" fill-opacity=".44"/>
+      <path d="M0-1V17L16 9V-9Z" fill="#111840" fill-opacity=".54"/>
+      <path d="M0-10 7-6M-10 0v5"/>
+    </g>
+    <g id="point" fill="#dadfff">
+      <circle r="4.5" opacity=".24"/><circle r="2"/>
+    </g>
+  </defs>
+  <rect x="8" width="238" height="164" fill="url(#halo)"/>
+  <g mask="url(#mask)">
+    <path fill="url(#grid)" d="M0 8h246v156H0z"/>
+    <path d="M0 99 44 77 88 99l44 22 44-22 50-25 22 11M40 114l44 22 44-22 45 22 55-28" stroke="#9187ff"/>
+  </g>
+  <g stroke="#9695fa">
+    <path d="m61 99 66 34 66-34-66-34zM61 99V70m132 29V70m-66-5V34m0 99v-25" opacity=".7" stroke-dasharray="3 4"/>
+    <path d="M61 73l66-34 66 34-66 34ZM61 73v8l66 34 66-34v-8" opacity=".5"/>
+    <path d="m61 73 33-17 33 17 33-17 33 17-32 16-34-16-33 16-33-16Zm66 0v39m0-39V31"/>
+    <path d="m47 41 6-3 6 3-6 3zM199 46h8m-4-4v8M40 106h8m-4-4v8m135-82h6m-3-3v6" opacity=".65"/>
+  </g>
+  <use href="#node" transform="translate(127 34) scale(.83)"/>
+  <use href="#node" transform="translate(61 73) scale(.88)"/>
+  <use href="#node" transform="translate(193 73) scale(.88)"/>
+  <path d="m94 57 33-17 33 17v33l-33 17-33-17z" stroke="#aba4ff" stroke-dasharray="4 3" fill="#7f7dee" fill-opacity=".14"/>
+  <path d="m94 57 33 17 33-17m-33 50V74" stroke="#8b89fe" opacity=".65"/>
+  <use href="#node" transform="translate(127 74) scale(1.58)"/>
+  <path d="m113 60 14-7 14 7-14 7z" fill="#c6c4ff" stroke="#eceeff" stroke-width="1.5"/>
+  <path d="M108 74v10l9 5m29-15v10l-9 5" stroke="#c0bffe"/>
+  <use href="#node" transform="translate(127 125) scale(.83)"/>
+  <use href="#point" x="94" y="56"/><use href="#point" x="160" y="56"/><use href="#point" x="94" y="89"/><use href="#point" x="161" y="89"/>
+  <use href="#point" x="61" y="99"/><use href="#point" x="193" y="99"/>
+</svg>

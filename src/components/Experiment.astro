@@ -1,0 +1,171 @@
+---
+import { type Project } from '../lib/content';
+interface Props {
+  value: NonNullable<Project['data']['experiment']>;
+  compact?: boolean;
+}
+const { value: v, compact = false } = Astro.props;
+const bars = [
+  { label: '미적용', value: v.before },
+  { label: '적용', value: v.after },
+];
+---
+
+<div class:list={['experiment', { compact }]}>
+  <figure>
+    <figcaption>
+      <span>{v.label} · 공격 Agent 총 토큰 사용량</span>
+      <strong>약 {v.ratio}배</strong>
+    </figcaption>
+    {bars.map((b) => (
+      <div class="bar-row">
+        <span>{b.label}</span>
+        <span class="track" aria-hidden="true">
+          <i style={`width:${(b.value / Math.max(v.before, v.after)) * 100}%`}></i>
+        </span>
+        <b>
+          약 {b.value}
+          {v.unit}
+        </b>
+      </div>
+    ))}
+    {!compact && <p>{v.isolation}</p>}
+  </figure>
+  {!compact && (
+    <section class="team">
+      <h3>팀 통합 방어 실험</h3>
+      <p>
+        RUBY 전체를 적용했을 때 공격 획득 점수가 감소한 비율입니다. Overlay만의 효과는 이 결과에서 분리할 수
+        없습니다.
+      </p>
+      <dl>
+        {v.team.map((r) => (
+          <div>
+            <dt lang="en">{r.agent}</dt>
+            <dd>{r.decrease} 감소</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )}
+  <p class="scope">{compact ? '개인 성과 보고서에 수록된 RUBY의 특정 실험 결과입니다.' : v.source}</p>
+</div>
+<style>
+  .experiment {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    padding: 25px;
+    border-radius: 12px;
+    line-height: 1.6;
+  }
+  .compact {
+    padding: 0;
+    border: none;
+    background: transparent;
+  }
+  figcaption,
+  .bar-row,
+  .team dl {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+  }
+  figcaption {
+    justify-content: space-between;
+    margin-bottom: 17px;
+    color: var(--soft);
+    font-size: 15px;
+    line-height: 1.35;
+    flex-wrap: wrap;
+  }
+  strong {
+    color: var(--accent);
+    font-size: 18px;
+    font-weight: 650;
+    white-space: nowrap;
+  }
+  .bar-row {
+    color: var(--muted);
+    font-size: 13px;
+    margin-block: 9px;
+    white-space: nowrap;
+  }
+  .track {
+    display: block;
+    flex: 1;
+    border-radius: 2px;
+    height: 7px;
+    background: var(--surface2);
+    overflow: hidden;
+  }
+  .track i {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--faint);
+  }
+  .bar-row:nth-child(3) .track i {
+    background: var(--accent);
+  }
+  .bar-row b {
+    color: var(--soft);
+    min-width: 67px;
+    text-align: right;
+    font: 500 13px var(--mono);
+  }
+  p {
+    color: var(--soft);
+    font-size: 15px;
+    margin-top: 16px;
+  }
+  .team,
+  .scope {
+    margin-top: 22px;
+    padding-top: 22px;
+    border-top: 1px solid var(--border);
+  }
+  .team h3 {
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+  .team p {
+    margin-top: 9px;
+  }
+  .team dl {
+    margin-top: 15px;
+    gap: 28px;
+    flex-wrap: wrap;
+  }
+  .team dt {
+    display: inline;
+    margin-right: 10px;
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .team dd {
+    display: inline;
+    font-weight: 600;
+  }
+  .scope {
+    color: var(--muted);
+    font-size: 13px;
+    margin-bottom: 0;
+  }
+  .compact .scope {
+    margin-top: 14px;
+    padding: 0;
+    border: 0;
+  }
+  @media (max-width: 640px) {
+    .experiment:not(.compact) {
+      padding: 18px;
+    }
+    figcaption {
+      gap: 7px;
+      font-size: 14px;
+    }
+    .team dl {
+      gap: 7px 16px;
+    }
+  }
+</style>

@@ -1,0 +1,21 @@
+---
+import { href, type Project } from '../lib/content';
+interface Props {
+  illustration: Project['data']['illustration'];
+}
+const { illustration } = Astro.props;
+---
+
+{illustration !== 'generic' && (
+  <img class="project-art" src={href(`/assets/${illustration}.svg`)} width="246" height="164" alt="" />
+)}
+<style>
+  .project-art {
+    pointer-events: none;
+    width: 100%;
+    height: auto;
+  }
+  :global([data-theme='light']) .project-art {
+    filter: saturate(1.2) brightness(0.85);
+  }
+</style>

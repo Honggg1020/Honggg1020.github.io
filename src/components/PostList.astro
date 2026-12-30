@@ -1,0 +1,175 @@
+---
+import { formatDate, iso, type Post, urlOf } from '../lib/content';
+import Tags from './Tags.astro';
+import Icon from './Icon.astro';
+interface Props {
+  posts: Post[];
+  recent?: boolean;
+}
+const { posts, recent = false } = Astro.props;
+const categories = [...new Set(posts.map((p) => p.data.category))];
+const tags = [...new Set(posts.flatMap((p) => p.data.tags))].sort();
+---
+
+<div class="post-list" data-post-list>
+  {!recent && posts.length > 0 && (
+    <div class="filters">
+      <label>
+        Category
+        <select name="category">
+          <option value="">전체 분야</option>
+          {categories.map((c) => (
+            <option value={c}>{c}</option>
+          ))}
+        </select>
+      </label>
+      {tags.length > 0 && (
+        <label>
+          Tag
+          <select name="tag">
+            <option value="">전체 태그</option>
+            {tags.map((t) => (
+              <option value={t}>{t}</option>
+            ))}
+          </select>
+        </label>
+      )}
+      <span class="post-count" role="status">
+        총 {posts.length}개
+      </span>
+    </div>
+  )}
+  <ul role="list">
+    {posts.map((p) => (
+      <li data-post data-category={p.data.category} data-tags={JSON.stringify(p.data.tags)}>
+        <article>
+          <div class="line mono">
+            {recent && <span>{p.collection === 'research' ? 'Research' : 'Write-ups'}</span>}
+            <span>{p.data.category}</span>
+            <time datetime={iso(p.data.date)}>{formatDate(p.data.date)}</time>
+            {p.data.updatedDate && (
+              <time datetime={iso(p.data.updatedDate)}>수정 {formatDate(p.data.updatedDate)}</time>
+            )}
+          </div>
+          <h3>
+            <a href={urlOf(p)}>
+              {p.data.title}
+              <Icon name="arrow" size={19} />
+            </a>
+          </h3>
+          <p>{p.data.description}</p>
+          <Tags items={p.data.tags} />
+        </article>
+      </li>
+    ))}
+  </ul>
+  {!recent && (
+    <div class="no-result" hidden>
+      선택한 조건에 맞는 글이 없습니다.{' '}
+      <button class="text-link" type="button">
+        필터 초기화
+      </button>
+    </div>
+  )}
+</div>
+<script>
+  document.querySelectorAll<HTMLElement>('[data-post-list]').forEach((list) => {
+    const category = list.querySelector<HTMLSelectElement>('[name=category]');
+    if (!category) return;
+    const tag = list.querySelector<HTMLSelectElement>('[name=tag]');
+    const rows = list.querySelectorAll<HTMLElement>('[data-post]');
+    const message = list.querySelector<HTMLElement>('.no-result')!;
+    function update() {
+      let shown = 0;
+      rows.forEach((row) => {
+        row.hidden = !!(
+          (category?.value && row.dataset.category !== category.value) ||
+          (tag?.value && !(JSON.parse(row.dataset.tags || '[]') as string[]).includes(tag.value))
+        );
+        if (!row.hidden) shown++;
+      });
+      message.hidden = shown > 0;
+      list.querySelector('.post-count')!.textContent = `총 ${shown}개`;
+    }
+    list.addEventListener('change', update);
+    message.querySelector('button')?.addEventListener('click', () => {
+      category.value = '';
+      if (tag) tag.value = '';
+      update();
+      category.focus();
+    });
+    update();
+  });
+</script>
+<style>
+  ul {
+    list-style: none;
+    padding: 0;
+  }
+  li + li {
+    border-top: 1px solid var(--line);
+    padding-top: 24px;
+    margin-top: 24px;
+  }
+  article {
+    position: relative;
+  }
+  .line,
+  .filters,
+  label {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 9px 18px;
+    color: var(--muted);
+    font-size: 13px;
+  }
+  .line span {
+    color: var(--accent);
+  }
+  h3 {
+    margin: 10px 0;
+  }
+  h3 a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+  }
+  h3 a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  h3 a:hover {
+    color: var(--accent);
+  }
+  p,
+  .no-result {
+    color: var(--soft);
+  }
+  article :global(.tags) {
+    margin-top: 11px;
+  }
+  .filters {
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 22px;
+    margin-bottom: 24px;
+  }
+  label {
+    gap: 9px;
+    font-weight: 550;
+  }
+  select {
+    padding: 9px 14px;
+    color: var(--ink);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: var(--surface);
+    min-height: 42px;
+    max-width: 100%;
+  }
+  .post-count {
+    margin-left: auto;
+  }
+</style>

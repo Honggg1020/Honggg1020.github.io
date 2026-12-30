@@ -1,0 +1,219 @@
+---
+import Icon from './Icon.astro';
+import { href, resultLabel, type Result } from '../lib/content';
+interface Props {
+  entries: Result[];
+  mode?: 'list' | 'cv' | 'home';
+}
+const { entries, mode = 'list' } = Astro.props;
+---
+
+<ul class:list={['results', mode]} role="list">
+  {entries.map(({ data: r }) => (
+    <li class={r.type}>
+      <div class="label">
+        {mode === 'home' && <Icon name={r.type === 'award' ? 'trophy' : 'flag'} size={18} />}
+        <div>
+          <strong>{r.competitionName}</strong>
+          <span class="team" lang="en">
+            Team <span lang="ko">{r.teamName}</span>
+          </span>
+          {mode === 'list' && r.description && <p lang="en">{r.description}</p>}
+        </div>
+      </div>
+      <div class="result">
+        <b>
+          {resultLabel(r)}
+          {mode !== 'home' && r.authority && <span> ({r.authority})</span>}
+        </b>
+        {mode === 'list' && r.resultEN && <span lang="en">{r.resultEN}</span>}
+      </div>
+      {mode === 'list' && (r.officialUrl || r.certificateImage) && (
+        <div class="links">
+          {r.officialUrl && (
+            <a href={r.officialUrl} class="text-link">
+              공식 결과 <Icon name="external" size={15} />
+            </a>
+          )}
+          {r.certificateImage && (
+            <a href={href(r.certificateImage)} class="text-link">
+              상장 보기 <Icon name="doc" size={15} />
+            </a>
+          )}
+        </div>
+      )}
+    </li>
+  ))}
+</ul>
+<style>
+  .results {
+    list-style: none;
+    padding: 0;
+  }
+  .results li,
+  .label,
+  .links {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .results li {
+    padding: 23px 0;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+  }
+  .results li:last-child {
+    border-bottom: 0;
+  }
+  .results li:first-child {
+    padding-top: 0;
+  }
+  .results li:last-child {
+    padding-bottom: 0;
+  }
+  .result {
+    margin-left: auto;
+    text-align: right;
+  }
+  .label > div {
+    display: flex;
+    align-items: baseline;
+    gap: 3px 14px;
+    flex-wrap: wrap;
+  }
+  strong,
+  .result b {
+    font: 600 17px/1.6 var(--sans);
+    letter-spacing: -0.02em;
+  }
+  .team,
+  .result > span,
+  p {
+    font-size: 14px;
+    line-height: 1.65;
+    color: var(--muted);
+  }
+  .result > span {
+    display: block;
+  }
+  p {
+    width: 100%;
+    margin-top: 3px;
+  }
+  .award .result b,
+  .label :global(svg) {
+    color: var(--accent);
+  }
+  .competition .label :global(svg) {
+    color: var(--muted);
+  }
+  .list {
+    padding: 26px 30px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+  }
+  .list .links {
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-left: 10px;
+  }
+  .home .label {
+    gap: 12px;
+  }
+  .home li,
+  .cv li {
+    padding-block: 14px;
+  }
+  .home li:first-child,
+  .cv li:first-child {
+    padding-top: 0;
+  }
+  .home li:last-child,
+  .cv li:last-child {
+    padding-bottom: 0;
+  }
+  .home strong,
+  .home b,
+  .cv b,
+  .cv strong {
+    font-size: 15px;
+  }
+  .home .team {
+    font-size: 13px;
+  }
+  .home .result,
+  .cv .result {
+    flex-shrink: 0;
+  }
+  .home b {
+    white-space: nowrap;
+  }
+  .home .label > div {
+    gap: 0 12px;
+  }
+  @media (max-width: 790px) {
+    .list li {
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .list .links {
+      margin-left: 0;
+      flex-basis: 100%;
+    }
+    .list .result {
+      margin-left: 0;
+      text-align: left;
+    }
+    .label > div {
+      align-items: flex-start;
+      flex-direction: column;
+    }
+  }
+  @media (max-width: 640px) {
+    .list {
+      padding: 19px;
+    }
+    .home strong,
+    .home b,
+    .cv b,
+    .cv strong {
+      font-size: 14px;
+    }
+    .results li {
+      gap: 12px;
+    }
+    .home .team,
+    .team {
+      font-size: 12.5px;
+    }
+    .list .label {
+      flex-basis: 100%;
+    }
+    .cv li {
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+  }
+  @media print {
+    .results.cv li {
+      gap: 2mm;
+      padding-block: 0;
+      border: none;
+      flex-wrap: nowrap;
+    }
+    .results.cv strong,
+    .results.cv b,
+    .results.cv .team {
+      font-size: inherit;
+      color: inherit;
+    }
+    .results.cv .label > div {
+      flex-direction: row;
+      gap: 3mm;
+    }
+    .results.cv .team {
+      color: #475751;
+    }
+  }
+</style>

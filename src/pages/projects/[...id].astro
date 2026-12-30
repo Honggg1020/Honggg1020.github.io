@@ -1,0 +1,74 @@
+---
+import { render } from 'astro:content';
+import Article from '../../layouts/Article.astro';
+import { getProjects, type Project } from '../../lib/content';
+import ProjectFigure from '../../components/ProjectFigure.astro';
+import ProjectArt from '../../components/ProjectArt.astro';
+import Tags from '../../components/Tags.astro';
+import Icon from '../../components/Icon.astro';
+export async function getStaticPaths() {
+  return (await getProjects()).map((project) => ({ params: { id: project.id }, props: { project } }));
+}
+interface Props {
+  project: Project;
+}
+const { project } = Astro.props;
+const d = project.data;
+const { Content, headings } = await render(project);
+const displayName = d.subtitle ? d.title + ' — ' + d.subtitle : d.title;
+const bySlug = new Map(headings.filter((h) => h.depth === 2).map((h) => [h.slug, h.text]));
+// This is the sanitized, compiled HAST output, never raw frontmatter or Markdown.
+const chunks = (project.rendered?.html || '').split(/(?=<h2 )/).map((html) => {
+  const slug = html.match(/^<h2 [^>]*id="([^"]+)"/)?.[1];
+  const figure = slug ? d.figures.find((f) => f.after === bySlug.get(slug)) : undefined;
+  return { html, figure };
+});
+for (const figure of d.figures) {
+  if (!chunks.some((c) => c.figure === figure))
+    throw new Error('Check figure heading in ' + project.id + ' / ' + figure.after);
+  if (figure.kind === 'results' && !d.experiment) throw new Error('Missing experiment in ' + project.id);
+}
+---
+
+<Article title={displayName} description={d.description} section="Projects" headings={headings}>
+  <div class="project-header" slot="intro">
+    <div>
+      <div class="project-kind">
+        {d.type} <span>{d.status}</span>
+      </div>
+      <h1 lang="en">
+        {d.title}
+        {d.subtitle && <span>{d.subtitle}</span>}
+      </h1>
+      <p class="summary-en" lang="en">
+        {d.summaryEN}
+      </p>
+      <div class="role" lang="en">
+        {d.role}
+      </div>
+      <div class="article-links">
+        <Tags items={d.tags} />
+        {d.repository && (
+          <a href={d.repository} class="text-link" lang="en">
+            <Icon name="github" size={17} />
+            GitHub
+            <Icon name="diagonal" size={15} />
+          </a>
+        )}
+      </div>
+    </div>
+    <div class="banner-art">
+      <ProjectArt illustration={d.illustration} />
+    </div>
+  </div>
+  {d.figures.length > 0 ? (
+    chunks.map(({ html, figure }) => (
+      <Fragment>
+        <Fragment set:html={html} />
+        {figure && <ProjectFigure kind={figure.kind} experiment={d.experiment} />}
+      </Fragment>
+    ))
+  ) : (
+    <Content />
+  )}
+</Article>
